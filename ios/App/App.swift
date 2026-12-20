@@ -83,7 +83,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
         return String(decoding: bytes, as: UTF8.self)
     }
     func route(_ source: String) {
-        guard ["glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") || (source.hasPrefix("manual:") && source.count <= 2048) else { return }
+        guard ["glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") || (source.hasPrefix("manual:") && source.count <= 16000) else { return }
         pending = source
         deliver()
     }
@@ -114,6 +114,10 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
             let status = "Widget independente: edite sua lista na tela inicial"
             web.evaluateJavaScript("window.retainWidgetStatus && window.retainWidgetStatus(\(jsString(status)))", completionHandler: nil)
         case "ready": ready = true; deliver()
+        case "copy":
+            guard let value = body["value"] as? String else { return }
+            UIPasteboard.general.string = value
+            web.evaluateJavaScript("window.retainListCopied && window.retainListCopied()", completionHandler: nil)
         case "export":
             guard let value = body["value"] as? String else { return }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("retain-backup.json")
