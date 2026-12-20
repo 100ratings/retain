@@ -113,10 +113,14 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
             let color = light ? UIColor(red: 244/255, green: 245/255, blue: 248/255, alpha: 1) : Self.dark
             view.backgroundColor = color; web.backgroundColor = color; web.scrollView.backgroundColor = color
             setNeedsStatusBarAppearanceUpdate()
-            if next != snapshot || Snapshot.current != next {
-                if next.persist() { WidgetCenter.shared.reloadAllTimelines() }
+            let needsUpdate = next != snapshot || Snapshot.current != next
+            let shared = needsUpdate ? next.persist() : true
+            if needsUpdate {
+                WidgetCenter.shared.reloadAllTimelines()
                 snapshot = next
             }
+            let status = shared ? "Dados compartilhados com o widget" : "App Group indisponível: confira a assinatura"
+            web.evaluateJavaScript("window.retainWidgetStatus && window.retainWidgetStatus(\(jsString(status)))", completionHandler: nil)
         case "ready": ready = true; deliver()
         case "export":
             guard let value = body["value"] as? String else { return }
