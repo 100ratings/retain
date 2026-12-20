@@ -18,18 +18,17 @@ jobs:
       - name: Compile app and widget
         run: |
           xcodebuild -project ios/Retain.xcodeproj -scheme Retain -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-      - name: Package IPA with ad hoc entitlements
+      - name: Package IPA for KSign
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Retain.app Payload/
           test -d Payload/Retain.app/PlugIns/RetainWidget.appex
-          /usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups' ios/Shared/Retain.entitlements
-          codesign --force --sign - --entitlements ios/Shared/Retain.entitlements --generate-entitlement-der Payload/Retain.app/PlugIns/RetainWidget.appex
-          codesign --force --sign - --entitlements ios/Shared/Retain.entitlements --generate-entitlement-der Payload/Retain.app
+          codesign --force --sign - Payload/Retain.app/PlugIns/RetainWidget.appex
+          codesign --force --sign - Payload/Retain.app
           codesign -d --entitlements :- Payload/Retain.app/PlugIns/RetainWidget.appex
           codesign -d --entitlements :- Payload/Retain.app
-          zip -qry Retain-1.5.1-KSign.ipa Payload
+          zip -qry Retain-1.5.2-KSign.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Retain-1.5.1-KSign
-          path: Retain-1.5.1-KSign.ipa
+          name: Retain-1.5.2-KSign
+          path: Retain-1.5.2-KSign.ipa
