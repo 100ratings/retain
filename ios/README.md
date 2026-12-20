@@ -1,8 +1,6 @@
-# Retain iOS 1.5.1
-Native UIKit / WKWebView host, bundled offline web app, WidgetKit extension and Home Screen shortcuts. Requires iOS 17 or later.
+# Retain iOS 1.5.2
+Native UIKit / WKWebView host, bundled offline web app, independently configurable WidgetKit list and Home Screen shortcuts. Requires iOS 17 or later.
 
-Generate locally on macOS: run `python3 ios/prepare.py`, then `cd ios && xcodegen generate`, open Retain.xcodeproj. Select your signing team for both targets and register the App Group `group.com.demianmax.retain` for both bundle IDs (`com.demianmax.retain` and `com.demianmax.retain.widget`). If signing requires a different group or bundle ID, change the entitlements, Snapshot.swift and project.yml consistently. For sideloading, the signing tool must preserve and provision the extension and matching App Group; unsigned IPA alone cannot install and many free signing workflows cannot provision this capability.
+Install using a compatible signer, preserving the app extension and bundle IDs. No App Group capability is requested in this build. The manual widget's initial list is the 11 original Testar tricks; long press, choose Edit Widget and enter names separated by semicolon. Each widget instance has its own list, not synchronized with rotation in the main application. The shortcut widget opens the application's current glance.
 
-Export the PWA backup before migrating; restore via Configurações in the native app. The original web app is not changed. Widget data is a local names-only snapshot and refresh requests are subject to iOS scheduling. The widget does not mark tricks as presented. Static widgets isolate extension loading from AppIntent configuration. The Atalho Retain widget opens the app without group data. Settings shows whether the app can write the shared snapshot. Widgets may show trick names on the home screen; lock screen only shows the count.
-
-The GitHub Actions workflow compiles both targets and creates an ad hoc signed IPA for re-signing; signing and device testing are separate. No credentials are committed.
+The app data schema and algorithms are unchanged. Export a backup before updating. Actual extension installation and AppIntent support depend on the signer and device.
