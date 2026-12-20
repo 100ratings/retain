@@ -1,16 +1,8 @@
 import SwiftUI
 import WidgetKit
-import AppIntents
+import Intents
 
 private let initialMagicList = "Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade"
-
-struct ManualListIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Editar mágicas"
-    static var description = IntentDescription("Digite os nomes separados por ponto e vírgula. A lista é independente do Retain.")
-    @Parameter(title: "Mágicas (separe por ;)", default: "Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade")
-    var magicList: String
-    init() {}
-}
 
 struct Entry: TimelineEntry {
     let date: Date
@@ -30,13 +22,22 @@ struct Entry: TimelineEntry {
     }
 }
 
-struct ManualProvider: AppIntentTimelineProvider {
+struct ManualProvider: IntentTimelineProvider {
+    typealias Intent = RetainListIntent
     func placeholder(in context: Context) -> Entry { .manual(initialMagicList) }
-    func snapshot(for configuration: ManualListIntent, in context: Context) async -> Entry {
-        .manual(configuration.magicList)
+    func getSnapshot(for configuration: RetainListIntent, in context: Context, completion: @escaping (Entry) -> Void) {
+        completion(.manual(configuration.magicList ?? initialMagicList))
     }
-    func timeline(for configuration: ManualListIntent, in context: Context) async -> Timeline<Entry> {
-        Timeline(entries: [.manual(configuration.magicList)], policy: .never)
+    func getTimeline(for configuration: RetainListIntent, in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        completion(Timeline(entries: [.manual(configuration.magicList ?? initialMagicList)], policy: .never))
+    }
+}
+
+struct FixedProvider: TimelineProvider {
+    func placeholder(in context: Context) -> Entry { .manual(initialMagicList) }
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) { completion(.manual(initialMagicList)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        completion(Timeline(entries: [.manual(initialMagicList)], policy: .never))
     }
 }
 
@@ -110,12 +111,20 @@ struct GlanceView: View {
 
 struct ManualListWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "RetainManualList", intent: ManualListIntent.self, provider: ManualProvider()) { entry in
+        IntentConfiguration(kind: "RetainLegacyList", intent: RetainListIntent.self, provider: ManualProvider()) { entry in
             GlanceView(entry: entry)
         }
         .configurationDisplayName("Minha lista")
         .description("Personalize os nomes diretamente em Editar Widget, sem compartilhar dados com o aplicativo")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+    }
+}
+struct FixedListWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "RetainFixedList", provider: FixedProvider()) { entry in GlanceView(entry: entry) }
+        .configurationDisplayName("Lista inicial")
+        .description("As 11 mágicas originais, sem configuração")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 struct ShortcutWidget: Widget {
@@ -132,6 +141,7 @@ struct ShortcutWidget: Widget {
 @main struct RetainWidgets: WidgetBundle {
     var body: some Widget {
         ManualListWidget()
+        FixedListWidget()
         ShortcutWidget()
     }
 }
