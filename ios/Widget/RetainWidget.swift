@@ -77,7 +77,56 @@ struct GlanceView: View {
     private var background: Color { entry.light ? Color(red: 0.96, green: 0.97, blue: 0.98) : Color(red: 0.11, green: 0.125, blue: 0.157) }
     private var ink: Color { entry.light ? .black : .white }
     private var accent: Color { entry.light ? Color(red: 0.14, green: 0.34, blue: 0.66) : Color(red: 0.66, green: 0.79, blue: 1) }
-    private var limit: Int { family == .systemSmall ? 4 : family == .systemMedium ? 8 : 14 }
+    private var columns: Int { family == .systemSmall ? 1 : 2 }
+    private var headerHeight: CGFloat { family == .systemSmall ? 44 : 24 }
+    private var footerHeight: CGFloat { 16 }
+    private var minimumRowHeight: CGFloat { family == .systemLarge ? 19 : 17 }
+    private var maximumRowHeight: CGFloat { family == .systemLarge ? 38 : 27 }
+
+    private func layout(height: CGFloat) -> (visible: Int, rowHeight: CGFloat, overflow: Bool) {
+        // GeometryReader already receives the usable area inside WidgetKit's margins.
+        let body = max(0, height - headerHeight - 6)
+        let requestedRows = (entry.names.count + columns - 1) / columns
+        let capacity = max(0, Int(floor(body / minimumRowHeight))) * columns
+        let overflow = entry.names.count > capacity
+        let usable = max(0, body - (overflow ? footerHeight + 3 : 0))
+        let rows = min(requestedRows, max(0, Int(floor(usable / minimumRowHeight))))
+        let visible = min(entry.names.count, rows * columns)
+        let rowHeight = rows > 0 ? min(maximumRowHeight, floor(usable / CGFloat(rows))) : minimumRowHeight
+        return (visible, rowHeight, visible < entry.names.count)
+    }
+
+    @ViewBuilder private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text("retain.").font(.system(size: 19, weight: .bold)).foregroundStyle(accent)
+                Spacer(minLength: 0)
+                if family != .systemSmall {
+                    Text(entry.title).font(.caption2).lineLimit(1).foregroundStyle(ink.opacity(0.7))
+                }
+            }
+            if family == .systemSmall {
+                Text(entry.title).font(.caption2).lineLimit(1).foregroundStyle(ink.opacity(0.7))
+            }
+        }
+        .frame(height: headerHeight, alignment: .top)
+    }
+
+    private func namesGrid(visible: Int, rowHeight: CGFloat) -> some View {
+        let preferredFont: CGFloat = family == .systemLarge ? 15 : 13
+        let fontSize = rowHeight < 22 && family == .systemLarge ? 13 : preferredFont
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .leading), count: columns), alignment: .leading, spacing: 0) {
+            ForEach(Array(entry.names.prefix(visible).enumerated()), id: \.offset) { _, name in
+                Text(name)
+                    .font(.system(size: fontSize, weight: .medium))
+                    .foregroundStyle(ink)
+                    .lineLimit(rowHeight >= 32 ? 2 : 1)
+                    .minimumScaleFactor(0.76)
+                    .frame(height: rowHeight, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
     private var destination: URL {
         var c = URLComponents()
         c.scheme = "retain"; c.host = "open"
@@ -95,33 +144,29 @@ struct GlanceView: View {
                     }
                 }
             } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 4) {
-                        Text("retain.").font(.system(size: 19, weight: .bold)).foregroundStyle(accent)
-                        Spacer(minLength: 0)
-                        if family != .systemSmall {
-                            Text(entry.title).font(.caption2).lineLimit(1).foregroundStyle(ink.opacity(0.7))
-                        }
-                    }
-                    if family == .systemSmall {
-                        Text(entry.title).font(.caption2).lineLimit(1).foregroundStyle(ink.opacity(0.7))
-                    }
-                    if entry.names.isEmpty {
-                        Spacer()
-                        Text(entry.empty).font(.caption).foregroundStyle(ink)
-                        Spacer()
-                    } else {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: family == .systemSmall ? 1 : 2), alignment: .leading, spacing: family == .systemLarge ? 10 : 5) {
-                            ForEach(Array(entry.names.prefix(limit).enumerated()), id: \.offset) { _, name in
-                                Text(name).font(.system(size: family == .systemLarge ? 15 : 13, weight: .medium))
-                                    .foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.72)
+                GeometryReader { geometry in
+                    let metrics = layout(height: geometry.size.height)
+                    VStack(alignment: .leading, spacing: 0) {
+                        header
+                        if entry.names.isEmpty {
+                            Spacer()
+                            Text(entry.empty).font(.caption).foregroundStyle(ink)
+                            Spacer()
+                        } else {
+                            Color.clear.frame(height: 6)
+                            namesGrid(visible: metrics.visible, rowHeight: metrics.rowHeight)
+                            if metrics.overflow {
+                                Color.clear.frame(height: 3)
+                                let remaining = entry.names.count - metrics.visible
+                                Text("+\(remaining) " + (remaining == 1 ? "mágica" : "mágicas"))
+                                    .font(.caption2)
+                                    .foregroundStyle(accent)
+                                    .frame(height: footerHeight, alignment: .leading)
                             }
+                            Spacer(minLength: 0)
                         }
-                        if entry.names.count > limit {
-                            Text("+\(entry.names.count - limit) mágicas").font(.caption2).foregroundStyle(accent)
-                        }
-                        Spacer(minLength: 0)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
         }
