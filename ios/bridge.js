@@ -16,11 +16,17 @@ function retainSnapshot() {
   ];
   return {theme:s.theme,day:dayKey(),lists};
 }
+let retainStatus = 'Verificando compartilhamento…';
+window.retainWidgetStatus=function(value){
+  retainStatus=value;
+  const el=document.getElementById('retainWidgetStatus');
+  if(el)el.textContent=value;
+};
 function retainPublish() {
   try { retainSend('snapshot',JSON.stringify(retainSnapshot())); } catch(e) { console.error(e); }
 }
 const retainOriginalRender=render;
-render=function(){retainOriginalRender();retainPublish()};
+render=function(){retainOriginalRender();window.retainWidgetStatus(retainStatus);retainPublish()};
 let retainGlanceSource=null;
 window.retainOpen=function(source){
   if(modal.open)modal.close();
