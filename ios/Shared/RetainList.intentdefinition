@@ -37,7 +37,7 @@
 					<key>INIntentParameterConfigurable</key>
 					<true/>
 					<key>INIntentParameterDisplayName</key>
-					<string>Mágicas (separe por ;)</string>
+					<string>Título | Mágicas (separe por ;)</string>
 					<key>INIntentParameterDisplayNameID</key>
 					<string>RtPar1</string>
 					<key>INIntentParameterDisplayPriority</key>
@@ -47,7 +47,7 @@
 						<key>INIntentParameterMetadataCapitalization</key>
 						<string>Sentences</string>
 						<key>INIntentParameterMetadataDefaultValue</key>
-						<string>Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade</string>
+						<string>Em rotação | Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade</string>
 						<key>INIntentParameterMetadataDefaultValueID</key>
 						<string>RtDef1</string>
 					</dict>
