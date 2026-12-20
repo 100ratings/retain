@@ -16,7 +16,7 @@ function retainSnapshot() {
   ];
   return {theme:s.theme,day:dayKey(),lists};
 }
-let retainStatus = 'Verificando compartilhamento…';
+let retainStatus = 'Widget independente: edite sua lista na tela inicial';
 window.retainWidgetStatus=function(value){
   retainStatus=value;
   const el=document.getElementById('retainWidgetStatus');
@@ -34,7 +34,7 @@ window.retainOpen=function(source){
   if(source==='mission'){retainGlanceSource=null;go('Hoje');requestAnimationFrame(()=>main.querySelector('.mission-card')?.scrollIntoView({block:'center'}));return}
   training=null;
   retainGlanceSource=source;
-  const data=retainSnapshot().lists.find(x=>x.id===source);
+  const data=source.startsWith('manual:')?{title:'Minha lista',names:source.slice(7).split(';').map(n=>n.trim()).filter(Boolean).slice(0,20)}:retainSnapshot().lists.find(x=>x.id===source);
   document.body.classList.add('peek');
   main.innerHTML='<div class="row"><button id="nativeBack">‹ Voltar</button></div><h2>'+esc(data?.title||'Vislumbre')+'</h2><div class="glance compact">'+(data?.names.length?data.names.map(n=>'<div style="padding:14px 10px;border-radius:12px;background:var(--panel);overflow-wrap:anywhere">'+esc(n)+'</div>').join(''):'<p>Nenhuma mágica nesta lista</p>')+'</div>';
   document.getElementById('nativeBack').onclick=()=>{retainGlanceSource=null;go(s.tab||'Hoje')};
