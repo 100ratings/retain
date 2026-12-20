@@ -10,11 +10,11 @@ def replace(old,new):
     assert old in html, f'Incompatible web source: {old[:90]}'
     html=html.replace(old,new)
 replace('localStorage.', 'window.retainNativeStorage.')
-replace("const VERSION='1.5.0'", "const VERSION='1.5.1'")
+replace("const VERSION='1.5.0'", "const VERSION='1.5.2'")
 replace('seedRepertoire();rotationInit();render();check(true);if(\'serviceWorker\'in navigator)navigator.serviceWorker.register(\'./sw.js\').catch(()=>{});', (root/'bridge.js').read_text()+'\nseedRepertoire();rotationInit();render();retainSend("ready","");')
 replace("case'export':{let u=URL.createObjectURL", "case'export':{retainSend('export',JSON.stringify(s,null,2));return}case'webexport':{let u=URL.createObjectURL")
 replace('href="./editor/"','href="https://100ratings.github.io/retain/editor/"')
-replace("<strong>Atualizações</strong><p>v'+VERSION+' · <span id=\"status\">'+esc(status)+'</span></p><div class=\"actions\"><button data-act=\"check\">Verificar</button><button id=\"update\" data-act=\"update\" '+(remote&&cmp(remote,VERSION)>0?'':'disabled')+'>Atualizar aplicativo</button></div>", "<strong>Versão iOS</strong><p>v'+VERSION+' · Atualizações por nova IPA</p><p id=\"retainWidgetStatus\">Verificando compartilhamento…</p>")
+replace("<strong>Atualizações</strong><p>v'+VERSION+' · <span id=\"status\">'+esc(status)+'</span></p><div class=\"actions\"><button data-act=\"check\">Verificar</button><button id=\"update\" data-act=\"update\" '+(remote&&cmp(remote,VERSION)>0?'':'disabled')+'>Atualizar aplicativo</button></div>", "<strong>Versão iOS</strong><p>v'+VERSION+' · Atualizações por nova IPA</p><p id=\"retainWidgetStatus\">Widget independente: edite sua lista na tela inicial</p>")
 (web/'index.html').write_text(html)
 for name in ['icon.svg','manifest.webmanifest']:
     shutil.copyfile(repo/name,web/name)
