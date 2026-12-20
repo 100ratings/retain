@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 import Intents
 
-private let initialMagicList = "Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade"
+private let initialMagicList = "Em rotação | Birthday Clock; Flash Charge; Macaco Robô; DFB + Signo; Polygraph; Quinta; IMDb; Screen; Predify; Google Translate; Switchblade"
 
 struct Entry: TimelineEntry {
     let date: Date
@@ -12,10 +12,32 @@ struct Entry: TimelineEntry {
     let light: Bool
     let empty: String
     static func manual(_ raw: String) -> Entry {
-        let names = raw.split(whereSeparator: { $0 == ";" || $0.isNewline })
-            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100)) }
-            .filter { !$0.isEmpty }.prefix(20)
-        return Entry(date: .now, source: "manual", title: "Minha lista", names: Array(names), light: false, empty: "Edite o widget para adicionar mágicas")
+        var title = "", names: [String] = [], part = ""
+        let chars = Array(raw)
+        var i = 0
+        func clean(_ value: String) -> String { value.trimmingCharacters(in: .whitespacesAndNewlines) }
+        while i < chars.count {
+            let c = chars[i]
+            if c == "\\" && i + 1 < chars.count && ["\\", ";", "|"].contains(chars[i + 1]) {
+                part.append(chars[i + 1]); i += 2; continue
+            }
+            if c == "|" && title.isEmpty && names.isEmpty && !clean(part).isEmpty {
+                title = clean(part); part = ""; i += 1; continue
+            }
+            if c == ";" || c.isNewline {
+                if !clean(part).isEmpty { names.append(clean(part)) }
+                part = ""; i += 1; continue
+            }
+            part.append(c); i += 1
+        }
+        if !clean(part).isEmpty { names.append(clean(part)) }
+        return Entry(date: .now, source: "manual", title: title.isEmpty ? "Minha lista" : title, names: names, light: false, empty: "Edite o widget para adicionar mágicas")
+    }
+    var packedList: String {
+        func escape(_ value: String) -> String {
+            value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\\;").replacingOccurrences(of: "|", with: "\\|")
+        }
+        return escape(title) + " | " + names.map(escape).joined(separator: "; ")
     }
     static var shortcut: Entry {
         Entry(date: .now, source: "glance", title: "Vislumbre rápido", names: [], light: false, empty: "Toque para abrir")
@@ -59,7 +81,7 @@ struct GlanceView: View {
     private var destination: URL {
         var c = URLComponents()
         c.scheme = "retain"; c.host = "open"
-        c.queryItems = [URLQueryItem(name: "source", value: entry.source == "manual" ? "manual:" + entry.names.joined(separator: ";") : "glance")]
+        c.queryItems = [URLQueryItem(name: "source", value: entry.source == "manual" ? "manual:" + entry.packedList : "glance")]
         return c.url!
     }
     var body: some View {
@@ -68,7 +90,7 @@ struct GlanceView: View {
                 HStack {
                     Image(systemName: "eye")
                     VStack(alignment: .leading) {
-                        Text("Vislumbre").font(.headline)
+                        Text(entry.source == "manual" ? entry.title : "Vislumbre").font(.headline).lineLimit(1)
                         Text(entry.names.isEmpty ? entry.empty : "\(entry.names.count) mágicas").font(.caption).lineLimit(2)
                     }
                 }
@@ -115,7 +137,7 @@ struct ManualListWidget: Widget {
             GlanceView(entry: entry)
         }
         .configurationDisplayName("Minha lista")
-        .description("Personalize os nomes diretamente em Editar Widget, sem compartilhar dados com o aplicativo")
+        .description("Cole título e mágicas copiados do Retain em Editar Widget")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
