@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
+<key>CFBundleDisplayName</key><string>Retain</string>
+<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>UILaunchScreen</key><dict/>
+<key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>com.demianmax.retain</string><key>CFBundleURLSchemes</key><array><string>retain</string></array></dict></array>
+<key>UIApplicationShortcutItems</key><array>
+<dict><key>UIApplicationShortcutItemType</key><string>glance</string><key>UIApplicationShortcutItemTitle</key><string>Vislumbre rápido</string><key>UIApplicationShortcutItemIconSymbolName</key><string>eye</string></dict>
+<dict><key>UIApplicationShortcutItemType</key><string>rotation</string><key>UIApplicationShortcutItemTitle</key><string>Em rotação</string><key>UIApplicationShortcutItemIconSymbolName</key><string>arrow.triangle.2.circlepath</string></dict>
+<dict><key>UIApplicationShortcutItemType</key><string>mission</string><key>UIApplicationShortcutItemTitle</key><string>Missão de hoje</string><key>UIApplicationShortcutItemIconSymbolName</key><string>target</string></dict>
+<dict><key>UIApplicationShortcutItemType</key><string>add</string><key>UIApplicationShortcutItemTitle</key><string>Nova mágica</string><key>UIApplicationShortcutItemIconSymbolName</key><string>plus</string></dict>
+</array>
+</dict></plist>
