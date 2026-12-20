@@ -1,6 +1,5 @@
 import UIKit
 import WebKit
-import WidgetKit
 
 @main final class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
@@ -38,7 +37,6 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
     private var ready = false
     private var light = false
     private let key = "retain.native.backup"
-    private var snapshot: Snapshot?
     override var preferredStatusBarStyle: UIStatusBarStyle { light ? .darkContent : .lightContent }
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -85,7 +83,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
         return String(decoding: bytes, as: UTF8.self)
     }
     func route(_ source: String) {
-        guard ["glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") else { return }
+        guard ["glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") || (source.hasPrefix("manual:") && source.count <= 2048) else { return }
         pending = source
         deliver()
     }
@@ -113,13 +111,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
             let color = light ? UIColor(red: 244/255, green: 245/255, blue: 248/255, alpha: 1) : Self.dark
             view.backgroundColor = color; web.backgroundColor = color; web.scrollView.backgroundColor = color
             setNeedsStatusBarAppearanceUpdate()
-            let needsUpdate = next != snapshot || Snapshot.current != next
-            let shared = needsUpdate ? next.persist() : true
-            if needsUpdate {
-                WidgetCenter.shared.reloadAllTimelines()
-                snapshot = next
-            }
-            let status = shared ? "Dados compartilhados com o widget" : "App Group indisponível: confira a assinatura"
+            let status = "Widget independente: edite sua lista na tela inicial"
             web.evaluateJavaScript("window.retainWidgetStatus && window.retainWidgetStatus(\(jsString(status)))", completionHandler: nil)
         case "ready": ready = true; deliver()
         case "export":
