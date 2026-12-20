@@ -10,11 +10,15 @@ def replace(old,new):
     assert old in html, f'Incompatible web source: {old[:90]}'
     html=html.replace(old,new)
 replace('localStorage.', 'window.retainNativeStorage.')
-replace("const VERSION='1.5.0'", "const VERSION='1.5.3'")
+replace("const VERSION='1.5.0'", "const VERSION='1.5.4'")
 replace('seedRepertoire();rotationInit();render();check(true);if(\'serviceWorker\'in navigator)navigator.serviceWorker.register(\'./sw.js\').catch(()=>{});', (root/'bridge.js').read_text()+'\nseedRepertoire();rotationInit();render();retainSend("ready","");')
 replace("case'export':{let u=URL.createObjectURL", "case'export':{retainSend('export',JSON.stringify(s,null,2));return}case'webexport':{let u=URL.createObjectURL")
 replace('href="./editor/"','href="https://100ratings.github.io/retain/editor/"')
 replace("<strong>Atualizações</strong><p>v'+VERSION+' · <span id=\"status\">'+esc(status)+'</span></p><div class=\"actions\"><button data-act=\"check\">Verificar</button><button id=\"update\" data-act=\"update\" '+(remote&&cmp(remote,VERSION)>0?'':'disabled')+'>Atualizar aplicativo</button></div>", "<strong>Versão iOS</strong><p>v'+VERSION+' · Atualizações por nova IPA</p><p id=\"retainWidgetStatus\">Widget independente: edite sua lista na tela inicial</p>")
+# The widget clipboard controls are added only to the bundled native copy.
+replace("""+'</div>':'<p>Escolha as mágicas que deseja voltar a apresentar</p>')+'</div><h2>Treinar</h2>""", """+'</div>':'<p>Escolha as mágicas que deseja voltar a apresentar</p>')+'<div class="actions"><button data-act="copyrotation" '+(!list.length?'disabled':'')+'>Copiar lista para widget</button></div></div><h2>Treinar</h2>""")
+replace("""">Excluir</button></div></div>').join('')+(!s.shows.length?""","""">Excluir</button></div><div class="actions"><button data-act="copyshow" data-id="'+esc(a.id)+'">Copiar lista para widget</button></div></div>').join('')+(!s.shows.length?""")
+replace("case'open':s.active=k;peek();return;", "case'copyrotation':retainCopyList('rotation');return;case'copyshow':retainCopyList('show:'+k);return;case'open':s.active=k;peek();return;")
 (web/'index.html').write_text(html)
 for name in ['icon.svg','manifest.webmanifest']:
     shutil.copyfile(repo/name,web/name)
