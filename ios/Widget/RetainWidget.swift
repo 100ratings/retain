@@ -106,6 +106,8 @@ struct GlanceView: View {
 struct RetainListWidget: Widget {
     let source: String
     let title: String
+    init() { source = "rotation"; title = "Em rotação" }
+    init(source: String, title: String) { self.source = source; self.title = title }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "RetainStatic." + source, provider: Provider(source: source, title: title)) { entry in
             GlanceView(entry: entry)
