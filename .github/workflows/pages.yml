@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: retain-pages
+  cancel-in-progress: false
 permissions:
   contents: read
   pages: write
