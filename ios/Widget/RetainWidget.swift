@@ -1,30 +1,6 @@
 import SwiftUI
 import WidgetKit
-import AppIntents
 
-struct GlanceChoice: AppEntity {
-    var id: String
-    var title: String
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Lista"
-    static var defaultQuery = GlanceQuery()
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(title)") }
-}
-struct GlanceQuery: EntityQuery {
-    private var choices: [GlanceChoice] {
-        let fixed = [GlanceChoice(id: "rotation", title: "Em rotação"), .init(id: "glance", title: "Show atual"), .init(id: "mission", title: "Missão de hoje"), .init(id: "repertoire", title: "Repertório")]
-        return fixed + (Snapshot.current?.lists.filter { $0.id.hasPrefix("show:") }.map { GlanceChoice(id: $0.id, title: $0.title) } ?? [])
-    }
-    func entities(for identifiers: [String]) async throws -> [GlanceChoice] {
-        identifiers.compactMap { id in choices.first { $0.id == id } }
-    }
-    func suggestedEntities() async throws -> [GlanceChoice] { choices }
-}
-struct GlanceIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Vislumbre"
-    static var description = IntentDescription("Escolha as mágicas que aparecem na tela inicial")
-    @Parameter(title: "Lista") var list: GlanceChoice?
-    init() {}
-}
 struct Entry: TimelineEntry {
     let date: Date
     let source: String
@@ -33,23 +9,39 @@ struct Entry: TimelineEntry {
     let light: Bool
     let empty: String
 }
-struct Provider: AppIntentTimelineProvider {
+
+struct Provider: TimelineProvider {
+    let source: String
+    let title: String
+
     func placeholder(in context: Context) -> Entry {
-        Entry(date: .now, source: "rotation", title: "Em rotação", names: ["Birthday Clock", "Flash Charge", "Macaco Robô", "DFB + Signo", "Polygraph", "Quinta", "IMDb", "Screen", "Predify", "Google Translate", "Switchblade"], light: false, empty: "")
+        Entry(date: .now, source: source, title: title, names: [], light: false, empty: "Vislumbre")
     }
-    func snapshot(for configuration: GlanceIntent, in context: Context) async -> Entry {
-        context.isPreview ? placeholder(in: context) : entry(configuration)
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+        completion(entry())
     }
-    func timeline(for configuration: GlanceIntent, in context: Context) async -> Timeline<Entry> {
-        let next = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? Date().addingTimeInterval(3600)
-        return Timeline(entries: [entry(configuration)], policy: .after(next))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        let value = entry()
+        let next = Snapshot.current == nil ? Date().addingTimeInterval(900) :
+            (Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? Date().addingTimeInterval(3600))
+        completion(Timeline(entries: [value], policy: .after(next)))
     }
-    private func entry(_ config: GlanceIntent) -> Entry {
-        let source = config.list?.id ?? "rotation"
+    private func entry() -> Entry {
         let snapshot = Snapshot.current
         let list = snapshot?.list(source)
-        let empty = snapshot == nil ? "Abra o Retain para carregar suas mágicas" : (source == "mission" && snapshot?.day != Snapshot.today ? "Abra o Retain para preparar a missão de hoje" : "Nenhuma mágica nesta lista")
-        return Entry(date: .now, source: source, title: list?.title ?? config.list?.title ?? "Em rotação", names: list?.names ?? [], light: snapshot?.theme == "light", empty: empty)
+        let empty: String
+        if source == "shortcut" {
+            return Entry(date: .now, source: "glance", title: "Vislumbre rápido", names: [], light: false, empty: "Toque para abrir")
+        } else if !Snapshot.groupAvailable {
+            empty = "Dados não compartilhados"
+        } else if snapshot == nil {
+            empty = "Abra o Retain para carregar"
+        } else if source == "mission" && snapshot?.day != Snapshot.today {
+            empty = "Abra para preparar a missão"
+        } else {
+            empty = "Nenhuma mágica nesta lista"
+        }
+        return Entry(date: .now, source: source, title: list?.title ?? title, names: list?.names ?? [], light: snapshot?.theme == "light", empty: empty)
     }
 }
 struct GlanceView: View {
@@ -72,7 +64,7 @@ struct GlanceView: View {
                     Image(systemName: "eye")
                     VStack(alignment: .leading) {
                         Text("Vislumbre").font(.headline)
-                        Text("\(entry.names.count) mágicas").font(.caption)
+                        Text(entry.names.isEmpty ? entry.empty : "\(entry.names.count) mágicas").font(.caption).lineLimit(2)
                     }
                 }
             } else {
@@ -110,13 +102,26 @@ struct GlanceView: View {
         .containerBackground(for: .widget) { background }
     }
 }
-@main struct RetainWidget: Widget {
+
+struct RetainListWidget: Widget {
+    let source: String
+    let title: String
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "RetainGlance", intent: GlanceIntent.self, provider: Provider()) { entry in
+        StaticConfiguration(kind: "RetainStatic." + source, provider: Provider(source: source, title: title)) { entry in
             GlanceView(entry: entry)
         }
-        .configurationDisplayName("Vislumbre")
-        .description("Veja seu repertório sem abrir o Retain")
+        .configurationDisplayName(title)
+        .description("Abra diretamente a lista de mágicas do Retain")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+    }
+}
+
+@main struct RetainWidgets: WidgetBundle {
+    var body: some Widget {
+        RetainListWidget(source: "rotation", title: "Em rotação")
+        RetainListWidget(source: "glance", title: "Vislumbre")
+        RetainListWidget(source: "mission", title: "Missão de hoje")
+        RetainListWidget(source: "repertoire", title: "Repertório")
+        RetainListWidget(source: "shortcut", title: "Atalho Retain")
     }
 }
