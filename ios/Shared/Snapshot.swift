@@ -17,6 +17,9 @@ struct Snapshot: Codable, Equatable {
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: Date())
     }
+    static var groupAvailable: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil
+    }
     static var current: Snapshot? {
         guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
               let data = try? Data(contentsOf: container.appendingPathComponent(key)) else { return nil }
