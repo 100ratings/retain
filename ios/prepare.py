@@ -10,7 +10,7 @@ def replace(old,new):
     assert old in html, f'Incompatible web source: {old[:90]}'
     html=html.replace(old,new)
 replace('localStorage.', 'window.retainNativeStorage.')
-replace("const VERSION='1.5.0'", "const VERSION='1.5.2'")
+replace("const VERSION='1.5.0'", "const VERSION='1.5.3'")
 replace('seedRepertoire();rotationInit();render();check(true);if(\'serviceWorker\'in navigator)navigator.serviceWorker.register(\'./sw.js\').catch(()=>{});', (root/'bridge.js').read_text()+'\nseedRepertoire();rotationInit();render();retainSend("ready","");')
 replace("case'export':{let u=URL.createObjectURL", "case'export':{retainSend('export',JSON.stringify(s,null,2));return}case'webexport':{let u=URL.createObjectURL")
 replace('href="./editor/"','href="https://100ratings.github.io/retain/editor/"')
