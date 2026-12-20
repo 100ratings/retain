@@ -4,9 +4,10 @@ options:
     iOS: "17.0"
 settings:
   base:
-    MARKETING_VERSION: "1.5.2"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.5.3"
+    CURRENT_PROJECT_VERSION: "4"
     SWIFT_VERSION: "5.0"
+    INTENTS_CODEGEN_LANGUAGE: Swift
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -17,7 +18,9 @@ targets:
       - path: App
         excludes: [Info.plist]
       - path: Shared
-        excludes: [Retain.entitlements]
+        excludes: [Retain.entitlements, RetainList.intentdefinition]
+      - path: Shared/RetainList.intentdefinition
+        buildPhase: sources
       - path: Generated/Web
         type: folder
         buildPhase: resources
@@ -38,7 +41,9 @@ targets:
       - path: Widget
         excludes: [Info.plist]
       - path: Shared
-        excludes: [Retain.entitlements]
+        excludes: [Retain.entitlements, RetainList.intentdefinition]
+      - path: Shared/RetainList.intentdefinition
+        buildPhase: sources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.demianmax.retain.widget
