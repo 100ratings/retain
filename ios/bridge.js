@@ -126,3 +126,19 @@ render=function(){insightRender();if(s.peek||retainGlanceSource||training)return
 document.addEventListener('click',e=>{const b=e.target.closest('[data-insight]');if(!b)return;const k=b.dataset.insight;if(k==='stats'||k==='rotation')insightOpen(k);else if(k==='post')insightPost(s.shows.find(a=>a.id===b.dataset.key));else if(k==='add'||k==='remove'){rotationInit();const t=s.tricks.find(t=>t.id===b.dataset.key);if(!t)return;if(k==='add'&&!s.rotation.includes(t.id))s.rotation.push(t.id);if(k==='remove')s.rotation=s.rotation.filter(x=>x!==t.id);save();render();insightOpen('rotation')}});
 /* Undo the corresponding dated show event when a performance is unchecked. */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="toggle"]');const a=active();if(!b||!a?.done.includes(b.dataset.id))return;const log=insightEvents();for(let i=log.length-1;i>=0;i--)if(log[i].type==='performance'&&log[i].id===b.dataset.id&&log[i].show===a.id){log.splice(i,1);break}},true);
+
+let retainDriveMessage='Google Drive desconectado';
+window.retainDriveStatus=function(message){retainDriveMessage=String(message);const el=document.getElementById('retainDriveStatus');if(el)el.textContent=retainDriveMessage};
+window.retainDriveRestore=function(raw){
+  const x=JSON.parse(raw);
+  if(!Array.isArray(x.tricks)||!Array.isArray(x.shows))throw Error('Backup inválido');
+  training=null;retainGlanceSource=null;if(modal.open)modal.close();
+  s={tricks:[],shows:[],theme:'dark',active:null,compact:false,...x,tab:'Configurações',peek:false};rotationInit();save();render();
+};
+const retainDriveRender=render;
+render=function(){retainDriveRender();if(s.peek||retainGlanceSource||training||s.tab!=='Configurações')return;
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML='<strong>Backup automático Google Drive</strong><p id="retainDriveStatus"></p><div class="actions"><button id="retainDriveOpen">Gerenciar backup</button></div>';
+  main.appendChild(card);window.retainDriveStatus(retainDriveMessage);
+  document.getElementById('retainDriveOpen').onclick=()=>retainSend('driveMenu','');
+};

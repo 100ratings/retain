@@ -14,7 +14,7 @@
 <key>UILaunchScreen</key><dict/>
 <key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
 <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
-<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>com.demianmax.retain</string><key>CFBundleURLSchemes</key><array><string>retain</string></array></dict></array>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>com.demianmax.retain</string><key>CFBundleURLSchemes</key><array><string>retain</string><string>com.googleusercontent.apps.296668462844-0t9bknqdpp9scnjir3427ks86vvo0bpu</string></array></dict></array>
 <key>UIApplicationShortcutItems</key><array>
 <dict><key>UIApplicationShortcutItemType</key><string>glance</string><key>UIApplicationShortcutItemTitle</key><string>Vislumbre rápido</string><key>UIApplicationShortcutItemIconSymbolName</key><string>eye</string></dict>
 <dict><key>UIApplicationShortcutItemType</key><string>rotation</string><key>UIApplicationShortcutItemTitle</key><string>Em rotação</string><key>UIApplicationShortcutItemIconSymbolName</key><string>arrow.triangle.2.circlepath</string></dict>

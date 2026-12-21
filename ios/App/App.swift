@@ -37,6 +37,18 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
     private var ready = false
     private var light = false
     private let key = "retain.native.backup"
+    private lazy var drive = DriveBackup(host: self, read: { [weak self] in
+        guard let self else { return nil }
+        return UserDefaults.standard.string(forKey: self.key)
+    }, apply: { [weak self] value in
+        guard let self else { return }
+        self.web.evaluateJavaScript("window.retainDriveRestore && window.retainDriveRestore(\(self.jsString(value)))", completionHandler: { _, error in
+            if let _ = error { self.showAlert("Não foi possível restaurar o backup") {} }
+        })
+    }, report: { [weak self] value in
+        guard let self, self.ready else { return }
+        self.web.evaluateJavaScript("window.retainDriveStatus && window.retainDriveStatus(\(self.jsString(value)))", completionHandler: nil)
+    })
     override var preferredStatusBarStyle: UIStatusBarStyle { light ? .darkContent : .lightContent }
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -88,7 +100,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
         deliver()
     }
     func refresh() {
-        if ready { web.evaluateJavaScript("window.retainRefresh && window.retainRefresh()", completionHandler: nil) }
+        if ready { web.evaluateJavaScript("window.retainRefresh && window.retainRefresh()", completionHandler: nil); drive.refresh() }
     }
     private func deliver() {
         guard ready, let source = pending else { return }
@@ -104,6 +116,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   object["tricks"] is [Any], object["shows"] is [Any] else { return }
             UserDefaults.standard.set(value, forKey: key)
+            drive.changed()
         case "snapshot":
             guard let value = body["value"] as? String, let data = value.data(using: .utf8),
                   let next = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
@@ -113,7 +126,8 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
             setNeedsStatusBarAppearanceUpdate()
             let status = "Widget independente: edite sua lista na tela inicial"
             web.evaluateJavaScript("window.retainWidgetStatus && window.retainWidgetStatus(\(jsString(status)))", completionHandler: nil)
-        case "ready": ready = true; deliver()
+        case "ready": ready = true; deliver(); drive.refresh()
+        case "driveMenu": drive.menu()
         case "copy":
             guard let value = body["value"] as? String else { return }
             UIPasteboard.general.string = value

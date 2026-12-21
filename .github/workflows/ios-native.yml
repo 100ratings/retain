@@ -27,8 +27,8 @@ jobs:
           codesign --force --sign - Payload/Retain.app
           codesign -d --entitlements :- Payload/Retain.app/PlugIns/RetainWidget.appex
           codesign -d --entitlements :- Payload/Retain.app
-          zip -qry Retain-1.5.5-KSign.ipa Payload
+          zip -qry Retain-1.5.6-KSign.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Retain-1.5.5-KSign
-          path: Retain-1.5.5-KSign.ipa
+          name: Retain-1.5.6-KSign
+          path: Retain-1.5.6-KSign.ipa
