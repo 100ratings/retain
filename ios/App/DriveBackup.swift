@@ -4,8 +4,8 @@ import Security
 import CryptoKit
 
 @MainActor final class DriveBackup: NSObject, ASWebAuthenticationPresentationContextProviding {
-    private let client = "296668462844-0t9bknqdpp9scnjir3427ks86vvo0bpu.apps.googleusercontent.com"
-    private let scheme = "com.googleusercontent.apps.296668462844-0t9bknqdpp9scnjir3427ks86vvo0bpu"
+    private let client = "917246801959-hmsopdm4dn524vjkdln79roc6pg0df0j.apps.googleusercontent.com"
+    private let scheme = "com.googleusercontent.apps.917246801959-hmsopdm4dn524vjkdln79roc6pg0df0j"
     private let scope = "https://www.googleapis.com/auth/drive.appdata"
     private let defaults = UserDefaults.standard
     private weak var host: UIViewController?
@@ -98,7 +98,9 @@ import CryptoKit
             })
         }
         if defaults.string(forKey: "retain.drive.undo") != nil {
-            buttons.append(UIAlertAction(title: "Desfazer restauração", style: .default) { [weak self] _ in self?.undo() })
+            buttons.append(UIAlertAction(title: "Desfazer restauração", style: .default) { [weak self] _ in
+                Task { try? await Task.sleep(nanoseconds: 400_000_000); self?.undo() }
+            })
         }
         buttons.append(UIAlertAction(title: "Fechar", style: .cancel))
         show("Backup Google Drive", "Cópias privadas. Backup automático após alterações com o app aberto e ao abrir em outro dia. Configurações independentes do widget não são incluídas.", buttons)
@@ -237,7 +239,9 @@ import CryptoKit
             if files.isEmpty { show("Restaurar backup", "Nenhum backup encontrado"); return }
             var actions: [UIAlertAction] = files.prefix(30).map { file in
                 let label = file.modifiedTime.flatMap { ISO8601DateFormatter().date(from: $0) }.map { DateFormatter.localizedString(from: $0, dateStyle: .short, timeStyle: .short) } ?? String(file.name.dropFirst(7).prefix(10))
-                return UIAlertAction(title: label, style: .default) { [weak self] _ in self?.confirm(file) }
+                return UIAlertAction(title: label, style: .default) { [weak self] _ in
+                    Task { try? await Task.sleep(nanoseconds: 400_000_000); self?.confirm(file) }
+                }
             }
             actions.append(UIAlertAction(title: "Cancelar", style: .cancel))
             show("Restaurar backup", "Escolha uma das 30 cópias mais recentes", actions)
