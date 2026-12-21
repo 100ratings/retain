@@ -130,7 +130,7 @@ struct GlanceView: View {
     private var destination: URL {
         var c = URLComponents()
         c.scheme = "retain"; c.host = "open"
-        c.queryItems = [URLQueryItem(name: "source", value: entry.source == "manual" ? "manual:" + entry.packedList : "glance")]
+        c.queryItems = [URLQueryItem(name: "source", value: "home")]
         return c.url!
     }
     var body: some View {

@@ -63,6 +63,7 @@ window.retainListCopied=function(){
 let retainGlanceSource=null;
 window.retainOpen=function(source){
   if(modal.open)modal.close();
+  if(source==='home'){retainGlanceSource=null;go('Hoje');window.scrollTo(0,0);return}
   if(source==='add'){retainGlanceSource=null;go('Repertório');trickForm();return}
   if(source==='mission'){retainGlanceSource=null;go('Hoje');requestAnimationFrame(()=>main.querySelector('.mission-card')?.scrollIntoView({block:'center'}));return}
   training=null;

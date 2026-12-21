@@ -83,7 +83,7 @@ final class RetainController: UIViewController, WKNavigationDelegate, WKUIDelega
         return String(decoding: bytes, as: UTF8.self)
     }
     func route(_ source: String) {
-        guard ["glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") || (source.hasPrefix("manual:") && source.count <= 16000) else { return }
+        guard ["home", "glance", "rotation", "mission", "add", "repertoire"].contains(source) || source.hasPrefix("show:") || (source.hasPrefix("manual:") && source.count <= 16000) else { return }
         pending = source
         deliver()
     }
